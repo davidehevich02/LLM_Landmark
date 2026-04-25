@@ -1,0 +1,7 @@
+1. Maybe also add to the prints the probability NUDGE assigns to each predicate.
+
+2. Run the Landmark detection algorithm aswell.
+
+3. Get to atleast a point where you can see the subtasks.
+
+4. Read about the neuro RL agents/

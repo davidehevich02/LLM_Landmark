@@ -14,6 +14,7 @@ import torch
 from tqdm import tqdm
 from PIL import Image
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), os.path.pardir, 'NUDGE')))
 from torch.optim import Optimizer, Adam
 # print(os.path.relpath(os.path.join(os.path.dirname(__file__), os.path.pardir)))
 
@@ -31,9 +32,9 @@ from env_src.getout.getout.actions import GetoutActions
 import pickle
 
 
-# device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-device = torch.device("cpu")
+# device = torch.device("cpu")
 
 
 OUT_PATH = Path("out/")
@@ -48,7 +49,7 @@ def create_getout_instance(seed=None):
         # level_generator = DummyGenerator()
         # EVERY TIME RUNNING CHANGE THE PLAYER IN THE GETOUT.py file
         getout = Getout()
-        level_generator = ParameterizedLevelGenerator(enemies=False, flag = True, coin = True)
+        level_generator = ParameterizedLevelGenerator(enemies=False)
         level_generator.generate(getout, seed=seed)
         getout.render()
         # print(level_generator)
@@ -81,8 +82,7 @@ def main_agent_creation(algorithm: str = "logic",
          env_kwargs: dict = None,
          rules: str = "getout_check",
          seed: int = 10,
-        #  device: str = "cuda:0",
-         device: str = "cpu",
+         device: str = device,
          epochs: int = 20,
          eps_clip: float = 0.2,
          gamma: float = 0.99,
@@ -150,7 +150,7 @@ fig, ax = plt.subplots()
 
 information_name = input("Enter saving state information document: ")
 # rules_set = ["getout_coin", "getout_bs_rf1"]
-rules_set = ["getout_coin"]
+rules_set = ["getout_bs_rf1"]
 # rules_set_tempor = ["getout_check_4", "getout_check_5"]
 
 start_time = time.time()
@@ -164,7 +164,7 @@ loss_function = nn.MSELoss()
 # optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
 # print(f"Execution time for model: {time.time() - start_time} seconds")
 # start_time = time.time()
-n_episodes = 100000
+n_episodes = 10
 agent_list = []
 agent_list_tempor = []
 stacked_val = []
@@ -198,7 +198,7 @@ for epoch in tqdm(range(n_episodes)):
                 V_agent.append(V[0])
                 pred_name_agent.append(pred_name)
 
-                print('HERER: V:', V)
+                # print('HERER: V:', V)
                 if i > 0:
                     agent.buffer.clear()
             # for rule in rules_set_tempor:
@@ -238,22 +238,6 @@ for epoch in tqdm(range(n_episodes)):
             agent.buffer.rewards.append(reward)
             agent.buffer.is_terminals.append(done)
         # print(agent_list[agent_index].buffer.logic_states[-1])
-        
-        #image part
-        state_img = getout.camera.screen
-        plt.imshow(state_img)
-        plt.pause(0.01)
-        plt.show(block=False)
-        width, height = state_img.size
-
-# Define the cropping area (left, upper, right, lower)
-# We want the bottom half, so the crop starts at height/2
-        crop_area = (0, height // 2, width, height)
-        state_img = state_img.crop(crop_area)
-        # print(state_img.shape)
-        img = Image.fromarray(np.array(state_img))
-        img.save('image.png')
-        exit()
 
 
 
@@ -325,8 +309,8 @@ for epoch in tqdm(range(n_episodes)):
             n_episodes += 1
             getout = create_getout_instance()
             for agent in agent_list:
-                # agent.buffer.clear()
-                agent.policy_old.actor.buffer.clear()
+                agent.buffer.clear()
+                # agent.policy_old.actor.buffer.clear()
             # break
     # if (epoch+1) % update_steps == 0:
     #     for agent in agent_list:
@@ -341,19 +325,19 @@ for epoch in tqdm(range(n_episodes)):
 
 # print("Extracted Features Shape:", features.shape)
 
-exit()
-print(pred_name_1 + pred_name)
-# print('V:', V, 'V_1:', V_1, 'pred_name:', pred_name, 'pred_name_1:', pred_name_1)
-state_img = getout.camera.screen
-reward = getout.step(actual_action[0])
-print(reward)
-done = getout.level.terminated
-if done:
-    getout = create_getout_instance()
-# print('state_expl:', state_expl, 'actual_action:', actual_action, 'done_list:', done_list, 'step_list:', state_img, 'reward_list:', reward_list, 'V:', V)
-
-# ax.imshow(getout.camera.screen, cmap='gray')
-plt.imshow(state_img)
-plt.pause(0.01)
-plt.show(block=False)
-ax.clear()
+# exit()
+# print(pred_name_1 + pred_name)
+# # print('V:', V, 'V_1:', V_1, 'pred_name:', pred_name, 'pred_name_1:', pred_name_1)
+# state_img = getout.camera.screen
+# reward = getout.step(actual_action[0])
+# print(reward)
+# done = getout.level.terminated
+# if done:
+#     getout = create_getout_instance()
+# # print('state_expl:', state_expl, 'actual_action:', actual_action, 'done_list:', done_list, 'step_list:', state_img, 'reward_list:', reward_list, 'V:', V)
+#
+# # ax.imshow(getout.camera.screen, cmap='gray')
+# plt.imshow(state_img)
+# plt.pause(0.01)
+# plt.show(block=False)
+# ax.clear()
